@@ -1,4 +1,4 @@
-import { firma, $, h, api, plata, diaCorto, diaNum, sumarDias, hoy, fechaLarga, finTurno, sheet, param, ico } from './comun.js';
+import { DEMO, firma, $, h, api, plata, diaCorto, diaNum, sumarDias, hoy, fechaLarga, finTurno, sheet, param, ico } from './comun.js';
 const app = $('#app'); const slug = param('club');
 let club, fecha = hoy(), ocupados = [], pasadas = [], hora = null, cancha = null;
 const precio = hs => hs >= club.desdeNoche ? club.precioNoche : club.precioDia;
@@ -58,7 +58,8 @@ function listo(r, nombre) {
   const wa = club.whatsapp ? `https://wa.me/${club.whatsapp}?text=${encodeURIComponent(msg)}` : '';
   const bg = sheet([h('div', { class: 'ok-big' }, h('div', { class: 'tilde' }, ico('check')), h('h2', {}, 'Turno apartado'),
     h('p', {}, h('b', { style: 'color:var(--tx)' }, `${r.cancha} · ${fechaLarga(r.fecha)} · ${r.hora}`)),
-    h('p', {}, wa ? 'Si no se abrió WhatsApp, tocá el botón. El club te confirma por ahí.' : 'El club te va a contactar para confirmarlo.'), h('p', {}, `Pagás ${plata(r.precio)} en el club.`)),
+    h('p', {}, wa ? 'Si no se abrió WhatsApp, tocá el botón. El club te confirma por ahí.' : DEMO ? 'En la demostración el club no tiene un WhatsApp cargado. En un club real, acá se abre WhatsApp con este mensaje para el dueño:' : 'Este club todavía no cargó su WhatsApp. Avisale directamente que reservaste.'),
+      !wa && DEMO ? h('pre', { class: 'msg' }, msg) : null, h('p', {}, `Pagás ${plata(r.precio)} en el club.`)),
     wa ? h('a', { href: wa, class: 'cta', style: 'width:100%;justify-content:center;box-sizing:border-box' }, ico('chat'), 'Abrir WhatsApp') : null,
     h('button', { class: 'ghost', onclick: () => { bg.cerrar(); cargarDia(); } }, 'Cerrar')]);
   if (wa) location.href = wa; // se abre WhatsApp en el momento en que tocó "Confirmar turno"

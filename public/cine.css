@@ -162,3 +162,5 @@ html{color-scheme:dark}
 
 .demo{border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);border-radius:20px;padding:16px 18px;margin:0 0 22px}
 .demo b{color:var(--tx)}.demo p{margin:6px 0 4px;color:var(--mut)}.demo .ghost{padding:6px 0;font-size:14px}
+
+.msg{white-space:pre-wrap;text-align:left;font:inherit;font-size:14px;color:var(--tx);background:#07090d;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
