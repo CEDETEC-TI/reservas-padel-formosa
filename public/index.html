@@ -20,7 +20,7 @@ const p = await api('plataforma'); const lista = await api('clubes');
 document.getElementById('marca').textContent = p.nombre;
 document.getElementById('lista').append(...(lista.length ? lista.map(c => h('a', { class: 'club-f', href: `reservar.html?club=${c.slug}` }, h('div', {}, h('b', {}, c.nombre), h('span', {}, c.direccion || 'Formosa Capital')), ico('r'))) : [h('p', { class: 'nada' }, 'Pronto vas a ver acá los clubes.')]));
 if (DEMO) document.getElementById('clubes').insertAdjacentElement('afterbegin', h('div', { class: 'demo' }, h('b', {}, 'Esto es una demostración'),
-  h('p', {}, 'Probá reservar como jugador y después entrá al panel del club con el PIN ', h('b', {}, '1234'), '. Lo que cargues queda solo en este celular.'),
+  h('p', {}, 'Probá reservar como jugador y después entrá al panel del club con el PIN ', h('b', {}, '1234'), '. Lo que cargues queda solo en este celular. Al confirmar un turno se abre WhatsApp hacia el número de la demostración.'),
   h('button', { class: 'ghost', onclick: () => { borrarDemo(); location.reload(); } }, 'Borrar mis datos de prueba')));
 document.getElementById('cta').append(p.whatsapp ? h('a', { class: 'cta', href: `https://wa.me/${p.whatsapp}?text=${encodeURIComponent('Hola! Quiero sumar mi club al sistema de reservas.')}` }, ico('chat'), 'Sumar mi club') : '');
 document.getElementById('pie-nombre').textContent = '© ' + new Date().getFullYear() + ' ' + p.nombre + ' · Formosa Capital';

@@ -5,7 +5,7 @@ const TZ = 'America/Argentina/Cordoba'; // misma hora que Formosa (UTC-3)
 export const INICIAL = {
   clubes: {
     'club-demo': {
-      nombre: 'Club Demo', pin: '1234', whatsapp: '', direccion: 'Formosa Capital',
+      nombre: 'Club Demo', pin: '1234', whatsapp: '5493704700739', direccion: 'Formosa Capital',
       canchas: [{ id: 'c1', nombre: 'Cancha 1' }, { id: 'c2', nombre: 'Cancha 2' }, { id: 'c3', nombre: 'Cancha 3' }],
       apertura: '08:00', cierre: '24:00', duracion: 60,
       precioDia: 14000, precioNoche: 18000, desdeNoche: '18:00', color: '#0f9d58',
@@ -15,6 +15,7 @@ export const INICIAL = {
   fijos: [],    // {id,club,cancha,dia(0=dom..6=sab),hora,nombre,telefono,precio,saltear:[fechas]}
 };
 INICIAL.plataforma = { nombre: 'Reservá Pádel Formosa', whatsapp: '' };
+export const datos = () => db;
 let db;
 let persistir = () => {};
 // Recibe los datos (del archivo, de la base o de una semilla) y la función que los guarda

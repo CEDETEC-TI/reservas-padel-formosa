@@ -20,7 +20,9 @@ let motorDemo;
 const cargarMotor = () => motorDemo ||= import('./motor.js').then(m => {
   const guardado = localStorage.getItem(CLAVE_DEMO);
   m.iniciar(guardado ? JSON.parse(guardado) : structuredClone(m.INICIAL), d => localStorage.setItem(CLAVE_DEMO, JSON.stringify(d)));
-  if (!guardado) localStorage.setItem(CLAVE_DEMO, JSON.stringify(m.INICIAL));
+  // quien ya había probado la demo sin WhatsApp: se le completa el número de la demostración
+  const cd = m.datos().clubes['club-demo']; if (cd && !cd.whatsapp) { cd.whatsapp = m.INICIAL.clubes['club-demo'].whatsapp; localStorage.setItem(CLAVE_DEMO, JSON.stringify(m.datos())); }
+  if (!guardado) localStorage.setItem(CLAVE_DEMO, JSON.stringify(m.datos()));
   return m;
 });
 export async function api(ruta, { metodo = 'GET', cuerpo, pin } = {}) {
