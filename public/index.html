@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090d">
+<title>Reservá tu cancha de pádel en Formosa</title><meta name="description" content="Mirá los horarios libres de los clubes de pádel de Formosa Capital y reservá desde el celular.">
+<link rel="stylesheet" href="cine.css"></head>
+<body><div class="glow"></div><div class="grain"></div>
+<main class="stage">
+  <div class="marca"><span id="marca"></span><a href="#clubes">Clubes</a></div>
+  <section class="portada">
+    <h1 class="big">Tu cancha de pádel,<br><em>sin llamadas.</em></h1>
+    <p class="lead">Mirá los horarios libres de los clubes de Formosa y pedí tu turno desde el celular.</p>
+    <div><a class="cta" href="#clubes">Elegir club</a></div>
+  </section>
+  <section class="sec" id="clubes"><h2>Clubes</h2><div id="lista"></div></section>
+  <section class="sec"><h2>¿Tenés un club?</h2><p class="lead" style="font-size:20px;color:var(--tx);letter-spacing:-.02em">Tus clientes reservan solos y vos ves todo ordenado: canchas, turnos fijos y caja.</p><div id="cta"></div></section>
+  <footer class="pie"><div id="pie-nombre"></div><div id="acceso"></div></footer>
+</main>
+<script type="module">
+import { h, api, ico, firma, DEMO, borrarDemo } from './comun.js';
+const p = await api('plataforma'); const lista = await api('clubes');
+document.getElementById('marca').textContent = p.nombre;
+document.getElementById('lista').append(...(lista.length ? lista.map(c => h('a', { class: 'club-f', href: `reservar.html?club=${c.slug}` }, h('div', {}, h('b', {}, c.nombre), h('span', {}, c.direccion || 'Formosa Capital')), ico('r'))) : [h('p', { class: 'nada' }, 'Pronto vas a ver acá los clubes.')]));
+if (DEMO) document.getElementById('clubes').insertAdjacentElement('afterbegin', h('div', { class: 'demo' }, h('b', {}, 'Esto es una demostración'),
+  h('p', {}, 'Probá reservar como jugador y después entrá al panel del club con el PIN ', h('b', {}, '1234'), '. Lo que cargues queda solo en este celular.'),
+  h('button', { class: 'ghost', onclick: () => { borrarDemo(); location.reload(); } }, 'Borrar mis datos de prueba')));
+document.getElementById('cta').append(p.whatsapp ? h('a', { class: 'cta', href: `https://wa.me/${p.whatsapp}?text=${encodeURIComponent('Hola! Quiero sumar mi club al sistema de reservas.')}` }, ico('chat'), 'Sumar mi club') : '');
+document.getElementById('pie-nombre').textContent = '© ' + new Date().getFullYear() + ' ' + p.nombre + ' · Formosa Capital';
+document.querySelector('.pie').append(firma());
+document.getElementById('acceso').append('Acceso clubes: ', ...lista.flatMap((c, i) => [i ? ' · ' : '', h('a', { href: `club.html?club=${c.slug}` }, c.nombre)]));
+</script></body></html>
