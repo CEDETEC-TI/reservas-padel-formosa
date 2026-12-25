@@ -18,7 +18,13 @@ async function entrar() {
   tabs.hidden = false;
   tabs.replaceChildren(...[['grilla', 'cal', 'Turnos'], ['fijos', 'repeat', 'Fijos'], ['caja', 'cash', 'Caja'], ['ajustes', 'gear', 'Ajustes']]
     .map(([k, i, t]) => h('button', { class: tab === k ? 'on' : '', onclick: () => { tab = k; entrar(); } }, ico(i), t)));
-  ({ grilla, fijos, caja, ajustes })[tab]().catch(e => { if (/PIN/.test(e.message)) { delete sessionStorage['pin_' + slug]; login(e.message); } else pon(h('p', { class: 'err' }, e.message)); });
+  return ({ grilla, fijos, caja, ajustes })[tab]().catch(e => { if (/PIN/.test(e.message)) { delete sessionStorage['pin_' + slug]; login(e.message); } else pon(h('p', { class: 'err' }, e.message)); });
+}
+// Al confirmar, se abre WhatsApp con el aviso ya escrito para el cliente (el dueño solo aprieta enviar)
+function avisarConfirmacion(r) {
+  const tel = String(r.telefono || '').replace(/\D/g, ''); if (!tel) return;
+  const msg = `Hola ${String(r.nombre || '').split(' ')[0]}! Tu reserva en ${club.nombre} quedó confirmada ✅\n${nombreCancha(r.cancha)} · ${fechaLarga(r.fecha)} · ${r.hora} a ${finTurno(r.hora, club.duracion)} hs\nSe paga en el club: ${plata(r.precio)}.\n¡Te esperamos!`;
+  location.href = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
 }
 const nombreCancha = id => club.canchas.find(c => c.id === id)?.nombre || id;
 const precioDe = hora => hora >= club.desdeNoche ? club.precioNoche : club.precioDia;
@@ -71,7 +77,7 @@ function cargar(hora, reservas) {
 function detalle(r) {
   const s = sheet([h('h2', {}, r.tipo === 'bloqueo' ? 'Horario bloqueado' : r.nombre), h('p', {}, `${nombreCancha(r.cancha)} · ${fechaLarga(r.fecha)} · ${r.hora} a ${finTurno(r.hora, club.duracion)}`),
     r.tipo === 'bloqueo' ? h('p', { class: 'sub' }, r.nombre) : [h('p', {}, plata(r.precio), ' ', h('span', { class: 'pill' }, r.estado === 'pendiente' ? 'por confirmar' : { online: 'reservó por la web', club: 'cargada por el club', fijo: 'turno fijo' }[r.tipo])),
-      r.estado === 'pendiente' ? h('button', { class: 'pri', style: 'width:100%;margin-bottom:8px', onclick: async () => { await A('confirmar', { metodo: 'POST', cuerpo: { id: r.id } }); s.cerrar(); entrar(); } }, [ico('check'), 'Confirmar turno']) : null,
+      r.estado === 'pendiente' ? h('button', { class: 'pri', style: 'width:100%;margin-bottom:8px', onclick: async () => { await A('confirmar', { metodo: 'POST', cuerpo: { id: r.id } }); s.cerrar(); await entrar(); avisarConfirmacion(r); } }, [ico('check'), 'Confirmar turno']) : null,
       r.telefono ? h('p', {}, h('a', { href: 'tel:+' + r.telefono.replace(/\D/g, ''), class: 'a-link' }, [ico('phone'), ' ' + telLocal(r.telefono)]), ' · ', h('a', { href: 'https://wa.me/' + r.telefono.replace(/\D/g, ''), target: '_blank', class: 'a-link' }, 'WhatsApp')) : null,
       h('button', { class: 'pri', style: 'width:100%;margin-bottom:8px', onclick: async () => { await A('pagado', { metodo: 'POST', cuerpo: { id: r.id, origen: r.origen, fecha: r.fecha, pagado: !r.pagado } }); s.cerrar(); entrar(); } }, r.pagado ? 'Marcar como NO cobrado' : [ico('check'), 'Marcar como cobrado'])],
     h('button', { class: 'pel', style: 'width:100%', onclick: async () => {
@@ -124,7 +130,7 @@ function bandeja(lista) {
     lista.map(r => h('div', { class: 'pend' }, h('div', {}, h('b', {}, r.nombre), h('div', { class: 'sub', style: 'margin:0' }, `${nombreCancha(r.cancha)} · ${fechaLarga(r.fecha)} · ${r.hora} · ${plata(r.precio)}`),
       r.telefono ? h('a', { class: 'a-link', style: 'font-size:13px', href: 'https://wa.me/' + r.telefono.replace(/\D/g, ''), target: '_blank' }, 'Escribirle por WhatsApp') : null),
       h('div', { class: 'fila', style: 'flex:none' },
-        h('button', { class: 'pri', onclick: async () => { await A('confirmar', { metodo: 'POST', cuerpo: { id: r.id } }); entrar(); } }, ico('check'), 'Confirmar'),
+        h('button', { class: 'pri', onclick: async () => { await A('confirmar', { metodo: 'POST', cuerpo: { id: r.id } }); await entrar(); avisarConfirmacion(r); } }, ico('check'), 'Confirmar'),
         h('button', { class: 'pel', onclick: async () => { if (confirm('¿Rechazar esta reserva? El horario queda libre.')) { await A('cancelar', { metodo: 'POST', cuerpo: { id: r.id } }); entrar(); } } }, 'Rechazar')))));
 }
 
