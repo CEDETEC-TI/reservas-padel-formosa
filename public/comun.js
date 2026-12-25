@@ -25,9 +25,33 @@ const cargarMotor = () => motorDemo ||= import('./motor.js').then(m => {
   if (!guardado) localStorage.setItem(CLAVE_DEMO, JSON.stringify(m.datos()));
   return m;
 });
+// Clubes reales: viven en la base en la nube (Supabase). Solo el "club-demo" queda en el navegador.
+async function nube(camino, qs, metodo, cuerpo, pin) {
+  const { NUBE } = await import('./config.js');
+  const r = await fetch(NUBE.url + '/rest/v1/rpc/api', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: NUBE.clave, Authorization: 'Bearer ' + NUBE.clave },
+    body: JSON.stringify({ metodo, ruta: camino.split('/'), q: Object.fromEntries(new URLSearchParams(qs)), cuerpo: cuerpo || {}, pin: pin || null }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j?._error) throw new Error(j?.message && !/^(permission|function|relation)/i.test(j.message) ? j.message : 'Algo falló. Probá de nuevo.');
+  return j;
+}
 export async function api(ruta, { metodo = 'GET', cuerpo, pin } = {}) {
   if (DEMO) {
+    const [camino, qs = ''] = ruta.split('?'); const partes = camino.split('/');
+    if ((partes[0] === 'club' || partes[0] === 'admin') && partes[1] !== 'club-demo') return nube(camino, qs, metodo, cuerpo, pin);
+    if (partes[0] === 'clubes' && metodo === 'GET') {
+      const local = await api0(ruta, { metodo, cuerpo, pin });
+      const remotos = await nube(camino, qs, metodo, cuerpo, pin).catch(() => []);
+      return [...local, ...remotos];
+    }
+  }
+  return api0(ruta, { metodo, cuerpo, pin });
+}
+async function api0(ruta, { metodo = 'GET', cuerpo, pin } = {}) {
+  if (DEMO) {
     const m = await cargarMotor(); const [camino, qs = ''] = ruta.split('?');
+    const ultimo = localStorage.getItem(CLAVE_DEMO);
+    if (ultimo) m.iniciar(JSON.parse(ultimo), d => localStorage.setItem(CLAVE_DEMO, JSON.stringify(d)));
     try { return structuredClone(await m.api({ metodo, ruta: camino.split('/'), q: new URLSearchParams(qs), cuerpo: cuerpo || {}, pin })); }
     catch (e) { throw new Error(e.c ? e.message : 'Algo falló'); }
   }
@@ -55,8 +79,10 @@ export const sumarDias = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.set
 export const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Cordoba' }).format(new Date());
 export const fechaLarga = f => `${DIAS_LARGO[new Date(f + 'T12:00:00Z').getUTCDay()]} ${diaNum(f)}/${f.slice(5, 7)}`;
 export const finTurno = (hora, dur) => { const [a, b] = hora.split(':').map(Number); const m = a * 60 + b + dur; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-export function sheet(contenido) {
-  const bg = h('div', { class: 'sheet-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'sheet' }, contenido));
+export function sheet(contenido, alVolver) {
+  const volver = () => { bg.remove(); alVolver?.(); };
+  const bg = h('div', { class: 'sheet-bg', onclick: e => { if (e.target === bg) volver(); } },
+    h('div', { class: 'sheet' }, h('button', { class: 'volver', type: 'button', onclick: volver }, ico('l'), 'Volver'), contenido));
   document.body.append(bg); return { cerrar: () => bg.remove() };
 }
 export const param = k => new URLSearchParams(location.search).get(k);

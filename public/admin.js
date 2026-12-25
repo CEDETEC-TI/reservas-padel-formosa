@@ -207,4 +207,10 @@ async function ajustes(aviso = '') {
     h('label', {}, 'Nuevo PIN (4 a 8 números, vacío = no cambiar)'), pinNuevo, msg, guardar,
     h('button', { style: 'width:100%;margin-top:10px', onclick: () => { delete sessionStorage['pin_' + slug]; pin = ''; login(); } }, 'Salir'));
 }
+// Si entra una reserva mientras el panel está abierto, o al volver a la pantalla, se actualiza solo
+const refrescar = () => { if (!document.hidden && !tabs.hidden && tab === 'grilla' && !document.querySelector('.sheet-bg')) entrar(); };
+document.addEventListener('visibilitychange', refrescar);
+window.addEventListener('focus', refrescar);
+window.addEventListener('storage', refrescar);
+setInterval(refrescar, 20000);
 pin ? entrar().catch(() => login()) : login();

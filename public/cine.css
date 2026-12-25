@@ -42,6 +42,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* ventana */
 .sheet-bg{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:10;backdrop-filter:blur(6px)}
 .sheet{background:#0e1219;border:1px solid var(--line);width:100%;max-width:560px;border-radius:28px 28px 0 0;padding:26px 22px 32px;max-height:92vh;overflow:auto;animation:entra .3s}
+.sheet .volver,.adm .sheet .volver{display:inline-flex;align-items:center;gap:4px;width:auto;min-height:40px;margin:-8px 0 12px -6px;padding:8px 14px 8px 6px;background:none;border:0;color:var(--mut);font:inherit;font-size:16px;cursor:pointer;box-shadow:none}
+.sheet .volver svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .sheet h2{margin:0 0 4px;font-size:26px;letter-spacing:-.03em}
 .sheet label{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:16px}
 .sheet input{width:100%;margin-top:6px;padding:16px;border-radius:16px;border:1px solid var(--line);background:#07090d;color:var(--tx);font:inherit;font-size:18px;outline:none}

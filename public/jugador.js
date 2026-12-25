@@ -61,7 +61,7 @@ function listo(r, nombre) {
     h('p', {}, wa ? 'Si no se abrió WhatsApp, tocá el botón. El club te confirma por ahí.' : DEMO ? 'En la demostración el club no tiene un WhatsApp cargado. En un club real, acá se abre WhatsApp con este mensaje para el dueño:' : 'Este club todavía no cargó su WhatsApp. Avisale directamente que reservaste.'),
       !wa && DEMO ? h('pre', { class: 'msg' }, msg) : null, h('p', {}, `Pagás ${plata(r.precio)} en el club.`)),
     wa ? h('a', { href: wa, class: 'cta', style: 'width:100%;justify-content:center;box-sizing:border-box' }, ico('chat'), 'Abrir WhatsApp') : null,
-    h('button', { class: 'ghost', onclick: () => { bg.cerrar(); cargarDia(); } }, 'Cerrar')]);
+    h('button', { class: 'ghost', onclick: () => { bg.cerrar(); cargarDia(); } }, 'Cerrar')], cargarDia);
   if (wa) location.href = wa; // se abre WhatsApp en el momento en que tocó "Confirmar turno"
 }
 inicio().catch(e => app.replaceChildren(h('main', { class: 'stage' }, h('p', { class: 'err' }, e.message))));
